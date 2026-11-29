@@ -62,6 +62,11 @@ public class Vala.CodeContext {
 	public bool experimental_non_null { get; set; }
 
 	/**
+	* Compile for a freestanding environment.
+	*/
+	public bool freestanding { get; set; }
+
+	/**
 	 * Whether strict non-null type checking is in effect. Always on under
 	 * the POSIX profile, otherwise gated by --enable-experimental-non-null.
 	 */

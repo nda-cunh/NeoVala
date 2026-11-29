@@ -88,6 +88,7 @@ class Vala.Compiler {
 	static bool verbose_mode;
 	static Profile profile;
 	static bool nostdpkg;
+	static bool freestanding;
 	static bool enable_version_header;
 	static bool disable_version_header;
 	static bool fatal_warnings;
@@ -137,6 +138,7 @@ class Vala.Compiler {
 		{ "define", 'D', 0, OptionArg.STRING_ARRAY, ref defines, "Define SYMBOL", "SYMBOL..." },
 		{ "main", 0, 0, OptionArg.STRING, ref entry_point, "Use SYMBOL as entry point", "SYMBOL..." },
 		{ "nostdpkg", 0, 0, OptionArg.NONE, ref nostdpkg, "Do not include standard packages", null },
+        { "freestanding", 0, 0, OptionArg.NONE, ref freestanding, "Compile for a freestanding environment", null },
 		{ "disable-assert", 0, 0, OptionArg.NONE, ref disable_assert, "Disable assertions", null },
 		{ "enable-checking", 0, 0, OptionArg.NONE, ref enable_checking, "Enable additional run-time checks", null },
 		{ "enable-deprecated", 0, 0, OptionArg.NONE, ref deprecated, "Enable deprecated features", null },
@@ -294,6 +296,7 @@ class Vala.Compiler {
 			Report.warning (null, "--save-temps has no effect when -C or --ccode is set");
 		}
 		nostdpkg |= fast_vapi_filename != null;
+		context.freestanding = freestanding;
 
 		context.entry_point_name = entry_point;
 

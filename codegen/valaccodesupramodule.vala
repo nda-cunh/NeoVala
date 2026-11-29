@@ -939,12 +939,17 @@ static const void* _vala_get_interface (void* obj, const void* interface_id) {
 		return base.destroy_value (value, is_macro_definition);
 	}
 
-	private void emit_vala_atomic_helpers () {
-		if (!add_wrapper ("vala_atomic")) {
-			return;
-		}
-		cfile.add_type_member_declaration (new CCodeIdentifier (
-			"""#ifdef _MSC_VER
+private void emit_vala_atomic_helpers () {
+	if (!add_wrapper ("vala_atomic")) {
+		return;
+	}
+
+	if (context.freestanding) {
+		cfile.add_type_member_declaration (new CCodeIdentifier ("""__attribute__((unused)) static inline int vala_atomic_inc (int* p) { return ++(*p); }
+__attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { return --(*p) == 0; }
+"""));
+	} else {
+		cfile.add_type_member_declaration (new CCodeIdentifier ("""#ifdef _MSC_VER
 #include <intrin.h>
 static inline int vala_atomic_inc (int* p) { return _InterlockedIncrement ((long volatile*) p); }
 static inline int vala_atomic_dec_and_test (int* p) { return _InterlockedDecrement ((long volatile*) p) == 0; }
@@ -954,6 +959,7 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 #endif
 """));
 	}
+}
 
 	private void emit_supra_fat_pointer_ref_helper () {
 		if (!add_wrapper ("_vala_supra_iface_ref")) {
@@ -978,20 +984,51 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 """));
 	}
 
+	private void emit_supra_object_struct () {
+		if (!add_wrapper ("_SupraObject")) {
+			return;
+		}
+		var st = new CCodeStruct ("_SupraObject");
+		st.add_field ("const void*", "vptr");
+		st.add_field ("int", "ref_count");
+		cfile.add_type_definition (st);
+		cfile.add_type_declaration (new CCodeTypeDefinition ("struct _SupraObject", new CCodeVariableDeclarator ("SupraObject")));
+	}
+
 	private void emit_supra_object_ref_helper () {
 		if (!add_wrapper ("_vala_supra_object_ref")) {
 			return;
 		}
 		emit_vala_atomic_helpers ();
-		cfile.add_type_member_declaration (new CCodeIdentifier (
-			"""static inline void* _vala_supra_object_ref (void* self) {
-	struct _supra_object { const void* vptr; int ref_count; };
-	if (self != NULL) {
-		vala_atomic_inc (&((struct _supra_object*) self)->ref_count);
-	}
-	return self;
-}
-"""));
+		emit_supra_object_struct ();
+
+		var function = new CCodeFunction ("_vala_supra_object_ref", "void*");
+		function.modifiers = CCodeModifiers.STATIC | CCodeModifiers.INLINE;
+		function.add_parameter (new CCodeParameter ("self", "void*"));
+
+		push_function (function);
+
+		// if (self != NULL)
+		ccode.open_if (new CCodeBinaryExpression (CCodeBinaryOperator.INEQUALITY,
+			new CCodeIdentifier ("self"), new CCodeConstant ("NULL")));
+
+		// vala_atomic_inc (&((SupraObject*) self)->ref_count);
+		var ref_count = new CCodeMemberAccess.pointer (
+			new CCodeCastExpression (new CCodeIdentifier ("self"), "SupraObject*"),
+			"ref_count");
+		var inc = new CCodeFunctionCall (new CCodeIdentifier ("vala_atomic_inc"));
+		inc.add_argument (new CCodeUnaryExpression (CCodeUnaryOperator.ADDRESS_OF, ref_count));
+		ccode.add_expression (inc);
+
+		ccode.close ();
+
+		// return self;
+		ccode.add_return (new CCodeIdentifier ("self"));
+
+		pop_function ();
+
+		cfile.add_function_declaration (function);
+		cfile.add_function (function);
 	}
 
 	// Releases both halves of an owned interface value: the referenced instance
