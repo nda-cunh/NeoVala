@@ -1,4 +1,6 @@
 //valac main.vala --pkg=gio-2.0
+int nb_tests = 0;
+int nb_tests_ok = 0;
 
 class Worker {
 
@@ -27,6 +29,7 @@ class Worker {
 				stderr.printf ("\033[33m[TESTER SKIP] %s\033[0m\n", basename);
 				return;
 			}
+			nb_tests++;
 
 			string[] argv = {
 				"make",
@@ -56,12 +59,15 @@ class Worker {
 			if (basename[0] == '@') {
 				if (status == 0)
 					print ("\033[31m[KO] %s %s\033[0m\n", errput, basename);
-				else
+				else {
+					nb_tests_ok++;
 					print ("\033[32m[Ok (dont compile)] %s\033[0m\n", basename);
+				}
 			}
 			else {
 				if (status == 0) {
 					print ("\033[32m[OK] %s\033[0m\n", basename);
+					nb_tests_ok++;
 				} else {
 					print ("\033[31m[KO] %s %s\033[0m\n", errput, basename);
 				}
@@ -94,16 +100,23 @@ void run_tests (string []lst_dirs) throws Error {
 void main (string []args) {
 	try {
 		// listed in the command line
+		string exe_path = Environment.find_program_in_path (args[0]);
+		string exe_dir = Path.get_dirname (exe_path);
+
 		if (args.length > 1) {
+			if (Posix.chdir (exe_dir) != 0) {
+				error ("Failed to change directory to %s: %s", exe_dir, Posix.strerror (Posix.errno));
+			}
 			run_tests (args[1:]);
 			return;
 		}
 		// all directories in the posix-test folder
-		string path_project = "/home/nda-cunh/Desktop/NeoVala";
-		Dir dir = Dir.open (path_project + "/posix-test");
+		string path_project = Path.get_dirname (exe_dir);
+		Dir dir = Dir.open (exe_dir);
 
 		unowned string? name;
 		string []lst_dirs = {};
+		int nb = 0;
 		while ((name = dir.read_name ()) != null) {
 
 			if (name == "." || name == "..")
@@ -116,6 +129,7 @@ void main (string []args) {
 			lst_dirs += full_dir;
 		}
 		run_tests (lst_dirs);
+		print ("\033[32m[TESTER OK] %d/%d tests passed\033[0m\n", nb_tests_ok, nb_tests);
 	}
 	catch (Error e) {
 		stderr.printf ("\033[31m[TESTER KO] %s\033[0m\n", e.message);

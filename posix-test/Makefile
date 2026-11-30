@@ -7,3 +7,6 @@ run: all
 	./test
 
 .PHONY: all test run
+
+clear:
+	@rm -f test  main.c
