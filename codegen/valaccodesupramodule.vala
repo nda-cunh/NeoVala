@@ -28,9 +28,11 @@ public class Vala.CCodeSupraModule : CCodeSupraErrorModule {
 			}
 		}
 
-		decl_space.add_include ("stdlib.h");
-		decl_space.add_include ("stddef.h");
-		decl_space.add_include ("stdbool.h");
+		if (context.freestanding == false) {
+			decl_space.add_include ("stdlib.h");
+			decl_space.add_include ("stddef.h");
+			decl_space.add_include ("stdbool.h");
+		}
 
 		generate_vtable_declaration (cl, decl_space);
 		generate_instance_struct_declaration (cl, decl_space);
