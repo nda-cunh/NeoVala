@@ -26,7 +26,7 @@ using GLib;
  * The type of an instance of a delegate.
  */
 public class Vala.DelegateType : CallableType {
-	public weak Delegate delegate_symbol {
+	public unowned Delegate delegate_symbol {
 		get {
 			return (Delegate) symbol;
 		}

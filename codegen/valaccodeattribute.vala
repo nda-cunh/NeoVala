@@ -27,8 +27,8 @@
 public class Vala.CCodeAttribute : AttributeCache {
 	private static int next_lambda_id = 0;
 
-	private weak CodeNode node;
-	private weak Symbol? sym;
+	private unowned CodeNode node;
+	private unowned Symbol? sym;
 	private Attribute ccode;
 
 	public string name {

@@ -72,7 +72,8 @@ versionconf.set('VALA_MINOR_VERSION', version_array[1])
 versionconf.set('VALA_MICRO_VERSION', version_array[2])
 versionconf.set('API_VERSION', vala_api_version)
 # https://github.com/mesonbuild/meson/issues/688
-versionconf.set('PACKAGE_VERSION', '@VCS_TAG@')
+versionconf.set('PACKAGE_VERSION', vala_version)
+
 
 add_project_arguments([
 		'--disable-version-header',

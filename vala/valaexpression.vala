@@ -47,7 +47,7 @@ public abstract class Vala.Expression : CodeNode {
 	/**
 	 * The symbol this expression refers to.
 	 */
-	public weak Symbol symbol_reference { get; set; }
+	public unowned Symbol symbol_reference { get; set; }
 
 	/**
 	 * Specifies that this expression is used as lvalue, i.e. the

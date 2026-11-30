@@ -31,7 +31,7 @@ public class Vala.Struct : TypeSymbol, GenericSymbol {
 	private List<Field> fields = new ArrayList<Field> ();
 	private List<Method> methods = new ArrayList<Method> ();
 	private List<Property> properties = new ArrayList<Property> ();
-	private Set<weak Field> property_fields = new HashSet<weak Field> ();
+	private Set<unowned Field> property_fields = new HashSet<unowned Field> ();
 	private DataType _base_type = null;
 
 	private bool? boolean_type;

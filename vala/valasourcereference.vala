@@ -29,7 +29,7 @@ public class Vala.SourceReference {
 	/**
 	 * The source file to be referenced.
 	 */
-	public weak SourceFile file { get; set; }
+	public unowned SourceFile file { get; set; }
 
 	/**
 	 * The begin of the referenced source code.

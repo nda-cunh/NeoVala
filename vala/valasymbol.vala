@@ -29,7 +29,7 @@ public abstract class Vala.Symbol : CodeNode {
 	/**
 	 * The parent of this symbol.
 	 */
-	public weak Symbol? parent_symbol {
+	public unowned Symbol? parent_symbol {
 		get {
 			if (owner == null) {
 				return null;
@@ -42,7 +42,7 @@ public abstract class Vala.Symbol : CodeNode {
 	/**
 	 * The scope this symbol is a part of
 	 */
-	public weak Scope owner {
+	public unowned Scope owner {
 		get {
 			return _owner;
 		}
@@ -206,7 +206,7 @@ public abstract class Vala.Symbol : CodeNode {
 		}
 	}
 
-	private weak Scope _owner;
+	private unowned Scope _owner;
 	private Scope _scope;
 	private bool? _external;
 
@@ -257,7 +257,7 @@ public abstract class Vala.Symbol : CodeNode {
 
 		var result_builder = new StringBuilder ("");
 
-		weak string i = camel_case;
+		unowned string i = camel_case;
 
 		bool first = true;
 		while (i.length > 0) {
@@ -265,7 +265,7 @@ public abstract class Vala.Symbol : CodeNode {
 			if (c.isupper () && !first) {
 				/* current character is upper case and
 				 * we're not at the beginning */
-				weak string t = i.prev_char ();
+				unowned string t = i.prev_char ();
 				bool prev_upper = t.get_char ().isupper ();
 				t = i.next_char ();
 				bool next_upper = t.get_char ().isupper ();
@@ -298,7 +298,7 @@ public abstract class Vala.Symbol : CodeNode {
 	public static string lower_case_to_camel_case (string lower_case) {
 		var result_builder = new StringBuilder ("");
 
-		weak string i = lower_case;
+		unowned string i = lower_case;
 
 		bool last_underscore = true;
 		while (i.length > 0) {

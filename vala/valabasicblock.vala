@@ -30,13 +30,13 @@ public class Vala.BasicBlock {
 	private List<CodeNode> nodes = new ArrayList<CodeNode> ();
 
 	// control flow graph
-	private List<weak BasicBlock> predecessors = new ArrayList<weak BasicBlock> ();
-	private List<weak BasicBlock> successors = new ArrayList<weak BasicBlock> ();
+	private List<unowned BasicBlock> predecessors = new ArrayList<unowned BasicBlock> ();
+	private List<unowned BasicBlock> successors = new ArrayList<unowned BasicBlock> ();
 
 	// dominator tree
-	public weak BasicBlock parent { get; private set; }
-	List<weak BasicBlock> children = new ArrayList<weak BasicBlock> ();
-	Set<weak BasicBlock> df = new HashSet<weak BasicBlock> ();
+	public unowned BasicBlock parent { get; private set; }
+	List<unowned BasicBlock> children = new ArrayList<unowned BasicBlock> ();
+	Set<unowned BasicBlock> df = new HashSet<unowned BasicBlock> ();
 
 	Set<PhiFunction> phi_functions = new HashSet<PhiFunction> ();
 
@@ -69,11 +69,11 @@ public class Vala.BasicBlock {
 		}
 	}
 
-	public unowned List<weak BasicBlock> get_predecessors () {
+	public unowned List<unowned BasicBlock> get_predecessors () {
 		return predecessors;
 	}
 
-	public unowned List<weak BasicBlock> get_successors () {
+	public unowned List<unowned BasicBlock> get_successors () {
 		return successors;
 	}
 
@@ -82,7 +82,7 @@ public class Vala.BasicBlock {
 		block.parent = this;
 	}
 
-	public unowned List<weak BasicBlock> get_children () {
+	public unowned List<unowned BasicBlock> get_children () {
 		return children;
 	}
 
@@ -90,7 +90,7 @@ public class Vala.BasicBlock {
 		df.add (block);
 	}
 
-	public unowned Set<weak BasicBlock> get_dominator_frontier () {
+	public unowned Set<unowned BasicBlock> get_dominator_frontier () {
 		return df;
 	}
 

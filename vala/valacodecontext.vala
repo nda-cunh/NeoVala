@@ -879,9 +879,9 @@ public class Vala.CodeContext {
 		string rpath;
 
 		// start of path component
-		weak string start;
+		unowned string start;
 		// end of path component
-		weak string end;
+		unowned string end;
 
 		if (!Path.is_absolute (name)) {
 			// relative path

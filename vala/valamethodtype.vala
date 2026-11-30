@@ -26,7 +26,7 @@ using GLib;
  * The type of a method referencea.
  */
 public class Vala.MethodType : CallableType {
-	public weak Method method_symbol {
+	public unowned Method method_symbol {
 		get {
 			return (Method) symbol;
 		}

@@ -44,17 +44,17 @@ public abstract class Vala.DataType : CodeNode {
 	/**
 	 * The referred symbol.
 	 */
-	public weak Symbol? symbol { get; private set; }
+	public unowned Symbol? symbol { get; private set; }
 
 	/**
 	 * The referred symbol in the current context.
 	 */
-	public weak Symbol? context_symbol { get; set; }
+	public unowned Symbol? context_symbol { get; set; }
 
 	/**
 	 * The referred type symbol.
 	 */
-	public weak TypeSymbol? type_symbol {
+	public unowned TypeSymbol? type_symbol {
 		get {
 			return symbol as TypeSymbol;
 		}
@@ -718,14 +718,10 @@ public abstract class Vala.DataType : CodeNode {
 			var remove_sym = SemanticAnalyzer.symbol_lookup_inherited (class_type, "remove_weak_pointer");
 
 			if (!(add_sym is Method)) {
-				error = true;
-				Report.error (source_reference, "weak references are only allowed for class types that implement `add_weak_pointer'");
-				return false;
+				Report.warning (source_reference, "weak reference type does not implement `add_weak_pointer'");
 			}
 			if (!(remove_sym is Method)) {
-				error = true;
-				Report.error (source_reference, "weak references are only allowed for class types that implement `remove_weak_pointer'");
-				return false;
+				Report.warning (source_reference, "weak reference type does not implement `remove_weak_pointer'");
 			}
 		}
 

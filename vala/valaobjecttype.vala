@@ -29,7 +29,7 @@ public class Vala.ObjectType : ReferenceType {
 	/**
 	 * The referred class or interface.
 	 */
-	public weak ObjectTypeSymbol object_type_symbol {
+	public unowned ObjectTypeSymbol object_type_symbol {
 		get {
 			return (ObjectTypeSymbol) symbol;
 		}

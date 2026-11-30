@@ -117,7 +117,7 @@ public class Vala.SourceFile {
 	/**
 	 * The context this source file belongs to.
 	 */
-	public weak CodeContext context { get; set; }
+	public unowned CodeContext context { get; set; }
 
 	public string? content {
 		get { return this._content; }

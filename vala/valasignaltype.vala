@@ -26,7 +26,7 @@ using GLib;
  * The type of a signal referencea.
  */
 public class Vala.SignalType : CallableType {
-	public weak Signal signal_symbol {
+	public unowned Signal signal_symbol {
 		get {
 			return (Signal) symbol;
 		}

@@ -29,7 +29,7 @@ public class Vala.UsingDirective : CodeNode {
 	/**
 	 * The symbol of the namespace this using directive is referring to.
 	 */
-	public weak Symbol namespace_symbol {
+	public unowned Symbol namespace_symbol {
 		get {
 			if (unresolved_symbol != null) {
 				return unresolved_symbol;
@@ -47,7 +47,7 @@ public class Vala.UsingDirective : CodeNode {
 		}
 	}
 
-	weak Symbol _namespace_symbol;
+	unowned Symbol _namespace_symbol;
 	UnresolvedSymbol unresolved_symbol;
 
 	/**

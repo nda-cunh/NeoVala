@@ -1,4 +1,4 @@
-/* valatyperegisterfunction.vala
+/* valatyperegisterfunctionj.vala
  *
  * Copyright (C) 2006-2010  Jürg Billeter
  *
@@ -29,7 +29,7 @@ public abstract class Vala.TypeRegisterFunction {
 	/**
 	 * Specifies the enum to be registered.
 	 */
-	public weak TypeSymbol type_symbol { get; private set; }
+	public unowned TypeSymbol type_symbol { get; private set; }
 
 	CCodeFragment source_declaration_fragment = new CCodeFragment ();
 	CCodeFragment declaration_fragment = new CCodeFragment ();

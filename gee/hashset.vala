@@ -194,8 +194,8 @@ public class Vala.HashSet<G> : Set<G> {
 
 		private HashSet<G> _set;
 		private int _index = -1;
-		private weak Node<G> _node;
-		private weak Node<G> _next;
+		private unowned Node<G> _node;
+		private unowned Node<G> _next;
 
 		// concurrent modification protection
 		private int _stamp = 0;

@@ -30,7 +30,7 @@ public class Vala.EnumRegisterFunction : TypeRegisterFunction {
 	/**
 	 * Specifies the enum to be registered.
 	 */
-	public weak Enum enum_reference {
+	public unowned Enum enum_reference {
 		get {
 			return (Enum) type_symbol;
 		}

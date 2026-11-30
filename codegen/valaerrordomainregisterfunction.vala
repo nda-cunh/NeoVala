@@ -29,7 +29,7 @@ public class Vala.ErrorDomainRegisterFunction : TypeRegisterFunction {
 	/**
 	 * Specifies the error domain to be registered.
 	 */
-	public weak ErrorDomain error_domain_reference {
+	public unowned ErrorDomain error_domain_reference {
 		get {
 			return (ErrorDomain) type_symbol;
 		}

@@ -29,7 +29,7 @@ public class Vala.InterfaceType : ReferenceType {
 	/**
 	 * The referred interface.
 	 */
-	public weak Interface interface_symbol {
+	public unowned Interface interface_symbol {
 		get {
 			return (Interface) symbol;
 		}

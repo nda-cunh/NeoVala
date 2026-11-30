@@ -37,7 +37,7 @@ public class Vala.SwitchLabel : CodeNode {
 		}
 	}
 
-	public weak SwitchSection section {
+	public unowned SwitchSection section {
 		get { return (SwitchSection) parent_node; }
 	}
 

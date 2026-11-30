@@ -263,7 +263,7 @@ public class Vala.FlowAnalyzer : CodeVisitor {
 			return;
 		}
 		current.postorder_visited = true;
-		foreach (weak BasicBlock succ in current.get_successors ()) {
+		foreach (unowned BasicBlock succ in current.get_successors ()) {
 			depth_first_traverse (succ, list);
 		}
 		current.postorder_number = list.size;
@@ -286,7 +286,7 @@ public class Vala.FlowAnalyzer : CodeVisitor {
 				// new immediate dominator
 				BasicBlock new_idom = null;
 				bool first = true;
-				foreach (weak BasicBlock pred in block.get_predecessors ()) {
+				foreach (unowned BasicBlock pred in block.get_predecessors ()) {
 					if (idoms[pred.postorder_number] != null) {
 						if (first) {
 							new_idom = pred;
@@ -329,15 +329,15 @@ public class Vala.FlowAnalyzer : CodeVisitor {
 		for (int i = block_list.size - 1; i >= 0; i--) {
 			var block = block_list[i];
 
-			foreach (weak BasicBlock succ in block.get_successors ()) {
+			foreach (unowned BasicBlock succ in block.get_successors ()) {
 				// if idom(succ) != block
 				if (succ.parent != block) {
 					block.add_dominator_frontier (succ);
 				}
 			}
 
-			foreach (weak BasicBlock child in block.get_children ()) {
-				foreach (weak BasicBlock child_frontier in child.get_dominator_frontier ()) {
+			foreach (unowned BasicBlock child in block.get_children ()) {
+				foreach (unowned BasicBlock child_frontier in child.get_dominator_frontier ()) {
 					// if idom(child_frontier) != block
 					if (child_frontier.parent != block) {
 						block.add_dominator_frontier (child_frontier);
@@ -482,9 +482,9 @@ public class Vala.FlowAnalyzer : CodeVisitor {
 			}
 		}
 
-		foreach (weak BasicBlock succ in block.get_successors ()) {
+		foreach (unowned BasicBlock succ in block.get_successors ()) {
 			int j = 0;
-			foreach (weak BasicBlock pred in succ.get_predecessors ()) {
+			foreach (unowned BasicBlock pred in succ.get_predecessors ()) {
 				if (pred == block) {
 					break;
 				}
@@ -499,7 +499,7 @@ public class Vala.FlowAnalyzer : CodeVisitor {
 			}
 		}
 
-		foreach (weak BasicBlock child in block.get_children ()) {
+		foreach (unowned BasicBlock child in block.get_children ()) {
 			check_block_variables (child);
 		}
 

@@ -24,7 +24,7 @@
  * A reference to an instance property without a specific instance.
  */
 public class Vala.PropertyPrototype : DataType {
-	public weak Property property_symbol {
+	public unowned Property property_symbol {
 		get {
 			return (Property) symbol;
 		}

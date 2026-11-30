@@ -41,7 +41,7 @@ class Vala.VAPICheck {
 		_symbols = new HashSet<string> (str_hash, str_equal);
 
 		try {
-			foreach (weak IdlModule module in Idl.parse_file (gidl.filename)) {
+			foreach (unowned IdlModule module in Idl.parse_file (gidl.filename)) {
 				parse_members (module.name, module.entries);
 			}
 		} catch (MarkupError e) {
@@ -75,7 +75,7 @@ class Vala.VAPICheck {
 	private void parse_members (string name, GLib.List<IdlNode> members) {
 		enter_scope (name);
 
-		foreach (weak IdlNode node in members) {
+		foreach (unowned IdlNode node in members) {
 			switch (node.type) {
 				case IdlNodeTypeId.ENUM:
 					parse_members (((IdlNodeEnum) node).gtype_name,

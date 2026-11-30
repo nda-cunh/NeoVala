@@ -30,7 +30,7 @@ public class Vala.ErrorType : ReferenceType {
 	/**
 	 * The error domain or null for generic error.
 	 */
-	public weak ErrorDomain? error_domain {
+	public unowned ErrorDomain? error_domain {
 		get {
 			return symbol as ErrorDomain;
 		}
@@ -39,7 +39,7 @@ public class Vala.ErrorType : ReferenceType {
 	/**
 	 * The error code or null for generic error.
 	 */
-	public weak ErrorCode? error_code { get; set; }
+	public unowned ErrorCode? error_code { get; set; }
 
 	public bool dynamic_error { get; set; }
 

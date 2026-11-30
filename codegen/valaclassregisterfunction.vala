@@ -29,7 +29,7 @@ public class Vala.ClassRegisterFunction : TypeRegisterFunction {
 	/**
 	 * Specifies the class to be registered.
 	 */
-	public weak Class class_reference {
+	public unowned Class class_reference {
 		get {
 			return (Class) type_symbol;
 		}

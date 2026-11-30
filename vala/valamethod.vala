@@ -179,7 +179,7 @@ public class Vala.Method : Subroutine, Callable, GenericSymbol {
 
 	public LocalVariable? params_array_var { get; protected set; }
 
-	public weak Signal signal_reference { get; set; }
+	public unowned Signal signal_reference { get; set; }
 
 	public bool closure { get; set; }
 
@@ -196,8 +196,8 @@ public class Vala.Method : Subroutine, Callable, GenericSymbol {
 
 	protected List<DataType> error_types;
 
-	private weak Method _base_method;
-	private weak Method _base_interface_method;
+	private unowned Method _base_method;
+	private unowned Method _base_interface_method;
 	private DataType _base_interface_type;
 	private bool base_methods_valid;
 

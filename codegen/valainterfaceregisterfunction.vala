@@ -31,7 +31,7 @@ public class Vala.InterfaceRegisterFunction : TypeRegisterFunction {
 	/**
 	 * Specifies the interface to be registered.
 	 */
-	public weak Interface interface_reference {
+	public unowned Interface interface_reference {
 		get {
 			return (Interface) type_symbol;
 		}

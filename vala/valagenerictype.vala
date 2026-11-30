@@ -29,7 +29,7 @@ public class Vala.GenericType : DataType {
 	/**
 	 * The referred generic type parameter.
 	 */
-	public weak TypeParameter type_parameter {
+	public unowned TypeParameter type_parameter {
 		get {
 			return (TypeParameter) type_symbol;
 		}

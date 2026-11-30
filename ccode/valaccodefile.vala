@@ -24,7 +24,7 @@
 public class Vala.CCodeFile {
 	public CCodeFileType file_type { get; private set; }
 
-	public weak SourceFile? file { get; private set; }
+	public unowned SourceFile? file { get; private set; }
 
 	Set<string> features = new HashSet<string> (str_hash, str_equal);
 	Set<string> declarations = new HashSet<string> (str_hash, str_equal);

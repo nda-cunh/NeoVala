@@ -299,7 +299,7 @@ public abstract class Vala.CCodeBaseModule : CodeGenerator {
 	Map<Block,int> block_map = new HashMap<Block,int> ();
 
 	/* count of emitted inner_error variables in methods */
-	Map<weak Method,int> method_inner_error_var_count = new HashMap<weak Method,int> ();
+	Map<unowned Method,int> method_inner_error_var_count = new HashMap<unowned Method,int> ();
 
 	public DataType void_type = new VoidType ();
 	public DataType bool_type;

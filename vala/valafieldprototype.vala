@@ -26,7 +26,7 @@ using GLib;
  * A reference to an instance field without a specific instance.
  */
 public class Vala.FieldPrototype : DataType {
-	public weak Field field_symbol {
+	public unowned Field field_symbol {
 		get {
 			return (Field) symbol;
 		}

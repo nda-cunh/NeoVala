@@ -27,7 +27,7 @@ using GLib;
  * Represents a [Version] attribute
  */
 public class Vala.VersionAttribute {
-	private weak Symbol symbol;
+	private unowned Symbol symbol;
 
 	private bool? _deprecated;
 	private bool? _experimental;

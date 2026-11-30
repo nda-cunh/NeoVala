@@ -524,7 +524,7 @@ public class Vala.GirParser : CodeVisitor {
 	class Node {
 		public static ArrayList<Node> new_namespaces = new ArrayList<Node> ();
 
-		public weak Node parent;
+		public unowned Node parent;
 		public string element_type;
 		public string name;
 		public Map<string,string> girdata = null;

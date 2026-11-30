@@ -141,7 +141,7 @@ public class Vala.GIdlParser : CodeVisitor {
 			
 			current_source_reference = new SourceReference (source_file, SourceLocation (null, 0, 0), SourceLocation (null, 0, 0));
 			
-			foreach (weak IdlModule module in modules) {
+			foreach (unowned IdlModule module in modules) {
 				var ns = parse_module (module);
 				if (ns != null) {
 					context.root.add_namespace (ns);
@@ -529,7 +529,7 @@ public class Vala.GIdlParser : CodeVisitor {
 
 		var deferred = new ArrayList<unowned IdlNode> ();
 
-		foreach (weak IdlNode node in module.entries) {
+		foreach (unowned IdlNode node in module.entries) {
 			bool is_deferred = false;
 			var child_attributes = get_attributes_for_node (node);
 			if (child_attributes != null) {
@@ -578,7 +578,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 	
 	private Delegate? parse_delegate (IdlNodeFunction f_node) {
-		weak IdlNode node = (IdlNode) f_node;
+		unowned IdlNode node = (IdlNode) f_node;
 
 		var return_type = parse_param (f_node.result);
 
@@ -651,8 +651,8 @@ public class Vala.GIdlParser : CodeVisitor {
 		}
 
 		uint remaining_params = f_node.parameters.length ();
-		foreach (weak IdlNodeParam param in f_node.parameters) {
-			weak IdlNode param_node = (IdlNode) param;
+		foreach (unowned IdlNodeParam param in f_node.parameters) {
+			unowned IdlNode param_node = (IdlNode) param;
 
 			if (check_has_target && remaining_params == 1 && (param_node.name == "user_data" || param_node.name == "data")) {
 				// hide user_data parameter for instance delegates
@@ -782,7 +782,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private void parse_struct (IdlNodeStruct st_node, Symbol container, IdlModule module) {
-		weak IdlNode node = (IdlNode) st_node;
+		unowned IdlNode node = (IdlNode) st_node;
 		
 		if (st_node.deprecated) {
 			return;
@@ -854,7 +854,7 @@ public class Vala.GIdlParser : CodeVisitor {
 
 			current_data_type = st;
 
-			foreach (weak IdlNode member in st_node.members) {
+			foreach (unowned IdlNode member in st_node.members) {
 				if (member.type == IdlNodeTypeId.FUNCTION) {
 					var m = parse_function ((IdlNodeFunction) member);
 					if (m != null) {
@@ -958,7 +958,7 @@ public class Vala.GIdlParser : CodeVisitor {
 
 			current_data_type = cl;
 
-			foreach (weak IdlNode member in st_node.members) {
+			foreach (unowned IdlNode member in st_node.members) {
 				if (member.type == IdlNodeTypeId.FUNCTION) {
 					if ((ref_function == null) && (member.name == "ref")) {
 						ref_function = ((IdlNodeFunction) member).symbol;
@@ -1003,7 +1003,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private void parse_union (IdlNodeUnion un_node, Symbol container, IdlModule module) {
-		weak IdlNode node = (IdlNode) un_node;
+		unowned IdlNode node = (IdlNode) un_node;
 		
 		if (un_node.deprecated) {
 			return;
@@ -1049,7 +1049,7 @@ public class Vala.GIdlParser : CodeVisitor {
 
 			current_data_type = st;
 
-			foreach (weak IdlNode member in un_node.members) {
+			foreach (unowned IdlNode member in un_node.members) {
 				if (member.type == IdlNodeTypeId.FUNCTION) {
 					var m = parse_function ((IdlNodeFunction) member);
 					if (m != null) {
@@ -1097,7 +1097,7 @@ public class Vala.GIdlParser : CodeVisitor {
 			string copy_function = null;
 			string free_function = null;
 
-			foreach (weak IdlNode member in un_node.members) {
+			foreach (unowned IdlNode member in un_node.members) {
 				if (member.type == IdlNodeTypeId.FUNCTION) {
 					if (member.name == "ref") {
 						ref_function = ((IdlNodeFunction) member).symbol;
@@ -1142,7 +1142,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private void parse_boxed (IdlNodeBoxed boxed_node, Symbol container, IdlModule module) {
-		weak IdlNode node = (IdlNode) boxed_node;
+		unowned IdlNode node = (IdlNode) boxed_node;
 
 		string name = fix_type_name (node.name, container);
 
@@ -1202,7 +1202,7 @@ public class Vala.GIdlParser : CodeVisitor {
 		
 			current_data_type = st;
 
-			foreach (weak IdlNode member in boxed_node.members) {
+			foreach (unowned IdlNode member in boxed_node.members) {
 				if (member.type == IdlNodeTypeId.FUNCTION) {
 					var m = parse_function ((IdlNodeFunction) member);
 					if (m != null) {
@@ -1288,7 +1288,7 @@ public class Vala.GIdlParser : CodeVisitor {
 
 			current_data_type = cl;
 
-			foreach (weak IdlNode member in boxed_node.members) {
+			foreach (unowned IdlNode member in boxed_node.members) {
 				if (member.type == IdlNodeTypeId.FUNCTION) {
 					if (member.name == "ref") {
 						ref_function = ((IdlNodeFunction) member).symbol;
@@ -1333,7 +1333,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 	
 	private void parse_enum (IdlNodeEnum en_node, Symbol container, IdlModule module, bool is_flags) {
-		weak IdlNode node = (IdlNode) en_node;
+		unowned IdlNode node = (IdlNode) en_node;
 		string name = fix_type_name (node.name, container);
 		bool existing = true;
 
@@ -1358,7 +1358,7 @@ public class Vala.GIdlParser : CodeVisitor {
 		
 		string common_prefix = null;
 		
-		foreach (weak IdlNode value in en_node.values) {
+		foreach (unowned IdlNode value in en_node.values) {
 			var val_attributes = get_attributes (value.name);
 			bool is_hidden = false;
 			if (val_attributes != null) {
@@ -1443,7 +1443,7 @@ public class Vala.GIdlParser : CodeVisitor {
 
 		en.set_attribute_string ("CCode", "cprefix", common_prefix);
 		
-		foreach (weak IdlNode value2 in en_node.values) {
+		foreach (unowned IdlNode value2 in en_node.values) {
 			EnumValue ev = new EnumValue (value2.name.substring (common_prefix.length), null);
 
 			var val_attributes = get_attributes (value2.name);
@@ -1597,10 +1597,10 @@ public class Vala.GIdlParser : CodeVisitor {
 		current_data_type = cl;
 		
 		current_type_symbol_set = new HashSet<string> (str_hash, str_equal);
-		var current_type_func_map = new HashMap<string,weak IdlNodeFunction> (str_hash, str_equal);
+		var current_type_func_map = new HashMap<string,unowned IdlNodeFunction> (str_hash, str_equal);
 		var current_type_vfunc_map = new HashMap<string,string> (str_hash, str_equal);
 		
-		foreach (weak IdlNode member in node.members) {
+		foreach (unowned IdlNode member in node.members) {
 			if (member.type == IdlNodeTypeId.FUNCTION) {
 				current_type_func_map.set (member.name, (IdlNodeFunction) member);
 			}
@@ -1609,7 +1609,7 @@ public class Vala.GIdlParser : CodeVisitor {
 			}
 		}
 
-		foreach (weak IdlNode member in node.members) {
+		foreach (unowned IdlNode member in node.members) {
 			if (member.type == IdlNodeTypeId.FUNCTION) {
 				// Ignore if vfunc (handled below) 
 				if (!current_type_vfunc_map.contains (member.name)) {
@@ -1636,7 +1636,7 @@ public class Vala.GIdlParser : CodeVisitor {
 			}
 		}
 		
-		foreach (weak IdlNode member in node.members) {
+		foreach (unowned IdlNode member in node.members) {
 			if (member.type == IdlNodeTypeId.FIELD) {
 				if (!current_type_symbol_set.contains (member.name)) {
 					var f = parse_field ((IdlNodeField) member);
@@ -1719,10 +1719,10 @@ public class Vala.GIdlParser : CodeVisitor {
 		current_data_type = iface;
 
 		current_type_symbol_set = new HashSet<string> (str_hash, str_equal);
-		var current_type_func_map = new HashMap<string,weak IdlNodeFunction> (str_hash, str_equal);
+		var current_type_func_map = new HashMap<string,unowned IdlNodeFunction> (str_hash, str_equal);
 		var current_type_vfunc_map = new HashMap<string,string> (str_hash, str_equal);
 
-		foreach (weak IdlNode member in node.members) {
+		foreach (unowned IdlNode member in node.members) {
 			if (member.type == IdlNodeTypeId.FUNCTION) {
 				current_type_func_map.set (member.name, (IdlNodeFunction) member);
 			}
@@ -1731,7 +1731,7 @@ public class Vala.GIdlParser : CodeVisitor {
 			}
 		}
 
-		foreach (weak IdlNode member in node.members) {
+		foreach (unowned IdlNode member in node.members) {
 			if (member.type == IdlNodeTypeId.FUNCTION) {
 				// Ignore if vfunc (handled below) 
 				if (!current_type_vfunc_map.contains (member.name)) {
@@ -2138,7 +2138,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	private DataType? parse_type_from_string (string type_string, bool owned_by_default, SourceReference? source_reference = null) {
 		if (type_from_string_regex == null) {
 			try {
-				type_from_string_regex = new GLib.Regex ("^(?:(owned|unowned|weak) +)?([0-9a-zA-Z_\\.]+)(?:<(.+)>)?(\\*+)?(\\[(,*)?\\])?(\\?)?$", GLib.RegexCompileFlags.ANCHORED | GLib.RegexCompileFlags.DOLLAR_ENDONLY | GLib.RegexCompileFlags.OPTIMIZE);
+				type_from_string_regex = new GLib.Regex ("^(?:(owned|unowned|unowned) +)?([0-9a-zA-Z_\\.]+)(?:<(.+)>)?(\\*+)?(\\[(,*)?\\])?(\\?)?$", GLib.RegexCompileFlags.ANCHORED | GLib.RegexCompileFlags.DOLLAR_ENDONLY | GLib.RegexCompileFlags.OPTIMIZE);
 			} catch (GLib.RegexError e) {
 				GLib.error ("Unable to compile regex: %s", e.message);
 			}
@@ -2391,8 +2391,8 @@ public class Vala.GIdlParser : CodeVisitor {
 		bool first = true;
 		Parameter last_param = null;
 		DataType last_param_type = null;
-		foreach (weak IdlNodeParam param in parameters) {
-			weak IdlNode param_node = (IdlNode) param;
+		foreach (unowned IdlNodeParam param in parameters) {
+			unowned IdlNode param_node = (IdlNode) param;
 			
 			if (first) {
 				first = false;
@@ -2650,7 +2650,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private Method? parse_function (IdlNodeFunction f, bool is_interface = false) {
-		weak IdlNode node = (IdlNode) f;
+		unowned IdlNode node = (IdlNode) f;
 		
 		if (f.deprecated) {
 			return null;
@@ -2660,7 +2660,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private Method parse_virtual (IdlNodeVFunc v, IdlNodeFunction? func, bool is_interface = false) {
-		weak IdlNode node = (IdlNode) v;
+		unowned IdlNode node = (IdlNode) v;
 		string symbol = "%s%s".printf (get_lower_case_cprefix (current_data_type), node.name);
 
 		if (func != null) {
@@ -2717,7 +2717,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private Property? parse_property (IdlNodeProperty prop_node) {
-		weak IdlNode node = (IdlNode) prop_node;
+		unowned IdlNode node = (IdlNode) prop_node;
 		
 		if (prop_node.deprecated) {
 			return null;
@@ -2804,7 +2804,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private Constant? parse_constant (IdlNodeConstant const_node) {
-		weak IdlNode node = (IdlNode) const_node;
+		unowned IdlNode node = (IdlNode) const_node;
 		
 		var type = parse_type (const_node.type);
 		if (type == null) {
@@ -2846,7 +2846,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private Field? parse_field (IdlNodeField field_node) {
-		weak IdlNode node = (IdlNode) field_node;
+		unowned IdlNode node = (IdlNode) field_node;
 		bool unhidden = false;
 
 		var type = parse_type (field_node.type);
@@ -2880,7 +2880,7 @@ public class Vala.GIdlParser : CodeVisitor {
 						type.value_owned = true;
 						type = new ArrayType (type, 1, type.source_reference);
 					}
-				} else if (nv[0] == "weak") {
+				} else if (nv[0] == "unowned") {
 					if (eval (nv[1]) == "0") {
 						type.value_owned = true;
 					}
@@ -3065,7 +3065,7 @@ public class Vala.GIdlParser : CodeVisitor {
 	}
 
 	private Signal? parse_signal (IdlNodeSignal sig_node) {
-		weak IdlNode node = (IdlNode) sig_node;
+		unowned IdlNode node = (IdlNode) sig_node;
 		
 		if (sig_node.deprecated || sig_node.result == null) {
 			return null;
@@ -3121,14 +3121,14 @@ public class Vala.GIdlParser : CodeVisitor {
 
 		bool first = true;
 		
-		foreach (weak IdlNodeParam param in sig_node.parameters) {
+		foreach (unowned IdlNodeParam param in sig_node.parameters) {
 			if (first) {
 				// ignore implicit first signal parameter (sender)
 				first = false;
 				continue;
 			}
 		
-			weak IdlNode param_node = (IdlNode) param;
+			unowned IdlNode param_node = (IdlNode) param;
 			
 			ParameterDirection direction;
 			var param_type = parse_param (param, out direction);

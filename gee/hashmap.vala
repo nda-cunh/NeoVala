@@ -238,7 +238,7 @@ public class Vala.HashMap<K,V> : Map<K,V> {
 
 		private HashMap<K,V> _map;
 		private int _index = -1;
-		private weak Node<K,V> _node;
+		private unowned Node<K,V> _node;
 
 		// concurrent modification protection
 		private int _stamp;
@@ -281,8 +281,8 @@ public class Vala.HashMap<K,V> : Map<K,V> {
 
 		private HashMap<K,V> _map;
 		private int _index = -1;
-		private weak Node<K,V> _node;
-		private weak Node<K,V> _next;
+		private unowned Node<K,V> _node;
+		private unowned Node<K,V> _next;
 
 		// concurrent modification protection
 		private int _stamp;
@@ -389,8 +389,8 @@ public class Vala.HashMap<K,V> : Map<K,V> {
 
 		private HashMap<K,V> _map;
 		private int _index = -1;
-		private weak Node<K,V> _node;
-		private weak Node<K,V> _next;
+		private unowned Node<K,V> _node;
+		private unowned Node<K,V> _next;
 
 		// concurrent modification protection
 		private int _stamp;

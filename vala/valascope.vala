@@ -29,12 +29,12 @@ public class Vala.Scope {
 	/**
 	 * The symbol that owns this scope.
 	 */
-	public weak Symbol owner { get; set; }
+	public unowned Symbol owner { get; set; }
 
 	/**
 	 * The parent of this scope.
 	 */
-	public weak Scope parent_scope { get; set; }
+	public unowned Scope parent_scope { get; set; }
 
 	private Map<string,Symbol> symbol_table;
 	private List<Symbol> anonymous_members;

@@ -1,4 +1,4 @@
-/* valastructregisterfunction.vala
+/* valastructregisterfunctionk.vala
  *
  * Copyright (C) 2008  Jürg Billeter
  *
@@ -29,7 +29,7 @@ public class Vala.StructRegisterFunction : TypeRegisterFunction {
 	/**
 	 * Specifies the struct to be registered.
 	 */
-	public weak Struct struct_reference {
+	public unowned Struct struct_reference {
 		get {
 			return (Struct) type_symbol;
 		}

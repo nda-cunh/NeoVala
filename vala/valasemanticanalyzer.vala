@@ -834,7 +834,7 @@ public class Vala.SemanticAnalyzer : CodeVisitor {
 	public bool check_print_format (string format, Iterator<Expression> arg_it, SourceReference? source_reference = null) {
 		bool unsupported_format = false;
 
-		weak string format_it = format;
+		unowned string format_it = format;
 		unichar c = format_it.get_char ();
 		while (c != '\0') {
 			if (c != '%') {

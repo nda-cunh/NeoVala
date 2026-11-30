@@ -29,7 +29,7 @@ public class Vala.ClassType : ReferenceType {
 	/**
 	 * The referred class.
 	 */
-	public weak Class class_symbol{
+	public unowned Class class_symbol{
 		get {
 			return (Class) symbol;
 		}
