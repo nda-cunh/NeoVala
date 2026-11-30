@@ -310,7 +310,6 @@ public class Vala.Parser : CodeVisitor {
 		case TokenType.VOID:
 		case TokenType.VOLATILE:
 		case TokenType.WEAK:
-		case TokenType.WEAKREF:
 		case TokenType.WHILE:
 		case TokenType.WITH:
 		case TokenType.YIELD:
@@ -481,7 +480,6 @@ public class Vala.Parser : CodeVisitor {
 		accept (TokenType.OWNED);
 		accept (TokenType.UNOWNED);
 		accept (TokenType.WEAK);
-		accept (TokenType.WEAKREF);
 
 		if (is_inner_array_type ()) {
 			expect (TokenType.OPEN_PARENS);
@@ -530,8 +528,9 @@ public class Vala.Parser : CodeVisitor {
 
 		bool is_dynamic = accept (TokenType.DYNAMIC);
 
-		bool value_owned = owned_by_default;
 		bool is_weak_ref = false;
+
+		bool value_owned = owned_by_default;
 
 		if (require_unowned) {
 			expect (TokenType.UNOWNED);
@@ -539,19 +538,9 @@ public class Vala.Parser : CodeVisitor {
 			if (owned_by_default) {
 				if (accept (TokenType.UNOWNED)) {
 					value_owned = false;
-				} else if (accept (TokenType.WEAKREF)) {
-					if (context.profile != Profile.POSIX) {
-						Report.error (get_last_src (), "`weakref' is only supported in the POSIX profile");
-					}
+				} else if (accept (TokenType.WEAK)) {
 					value_owned = false;
 					is_weak_ref = true;
-				} else if (accept (TokenType.WEAK)) {
-					if (context.profile == Profile.POSIX) {
-						Report.error (get_last_src (), "`weak' is not supported in the POSIX profile, use `unowned' or `weakref'");
-					} else if (!can_weak_ref && !context.deprecated) {
-						Report.warning (get_last_src (), "deprecated syntax, use `unowned` modifier");
-					}
-					value_owned = false;
 				} else if (accept (TokenType.OWNED)) {
 					Report.warning (get_last_src (), "`owned' is default in this context");
 				}
@@ -645,8 +634,8 @@ public class Vala.Parser : CodeVisitor {
 		}
 
 		type.is_dynamic = is_dynamic;
-		type.value_owned = value_owned;
 		type.is_weak_ref = is_weak_ref;
+		type.value_owned = value_owned;
 		return type;
 	}
 
@@ -1811,6 +1800,10 @@ public class Vala.Parser : CodeVisitor {
 						stmt = parse_statement (current ());
 					}
 					break;
+				case TokenType.WEAK:
+					is_decl = true;
+					parse_local_variable_declarations (block);
+					break;
 				case TokenType.VAR:
 					is_decl = true;
 					parse_local_variable_declarations (block);
@@ -2065,20 +2058,33 @@ public class Vala.Parser : CodeVisitor {
 		return new EmptyStatement (get_src (begin));
 	}
 
+	bool next_is_var_implicit () throws ParseError {
+		var begin = get_location ();
+		next ();
+		bool result = (current () == TokenType.ASSIGN || current () == TokenType.COMMA || current () == TokenType.SEMICOLON);
+		rollback (begin);
+		return result;
+	}
+
 	void parse_local_variable_declarations (Block block) throws ParseError {
 		var begin = get_location ();
 		DataType variable_type;
 		bool is_dynamic = accept (TokenType.DYNAMIC);
-		bool is_weak_ref = accept (TokenType.WEAKREF);
-		if (is_weak_ref && accept (TokenType.VAR)) {
-			if (context.profile != Profile.POSIX) {
-				Report.error (get_last_src (), "`weakref' is only supported in the POSIX profile");
+		bool is_weak_ref = accept (TokenType.WEAK);
+
+		if (is_weak_ref) {
+			if (accept (TokenType.VAR)) {
+				variable_type = new VarType (false);
+				variable_type.is_dynamic = is_dynamic;
+			} else if (current () == TokenType.IDENTIFIER && next_is_var_implicit ()) {
+				variable_type = new VarType (false);
+			} else {
+				variable_type = parse_type (true, true);
 			}
-			variable_type = new VarType (false);
+			variable_type.nullable = true;
 			variable_type.is_weak_ref = true;
-			variable_type.nullable = accept (TokenType.INTERR);
-			variable_type.is_dynamic = is_dynamic;
-		} else if (!is_weak_ref && accept (TokenType.UNOWNED) && accept (TokenType.VAR)) {
+			variable_type.value_owned = false;
+		} else if (accept (TokenType.UNOWNED) && accept (TokenType.VAR)) {
 			variable_type = new VarType (false);
 			variable_type.nullable = accept (TokenType.INTERR);
 			variable_type.is_dynamic = is_dynamic;
@@ -2131,6 +2137,7 @@ public class Vala.Parser : CodeVisitor {
 			DataType type_copy = null;
 			if (variable_type != null) {
 				type_copy = variable_type.copy ();
+				type_copy.is_weak_ref =  is_weak_ref;
 			}
 			var local = parse_local_variable (type_copy);
 			block.add_statement (new DeclarationStatement (local, get_src (begin)));
@@ -2411,6 +2418,8 @@ public class Vala.Parser : CodeVisitor {
 			} else {
 				rollback (var_or_type);
 				type = parse_type (true, true);
+				// `weak' on an iteration variable is a borrow, not a weak reference
+				type.is_weak_ref = false;
 				if (accept (TokenType.IN)) {
 					Report.error (type.source_reference, "syntax error, expected `unowned var', `var' or type");
 					throw new ParseError.SYNTAX ("expected `unowned var', `var' or type");

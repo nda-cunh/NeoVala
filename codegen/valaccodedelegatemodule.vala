@@ -26,7 +26,7 @@
 /**
  * The link between an assignment and generated code.
  */
-public class Vala.CCodeDelegateModule : CCodeArrayModule {
+public class Vala.CCodeDelegateModule : Vala.WeakModule {
 	public override void generate_delegate_declaration (Delegate d, CCodeFile decl_space) {
 		if (add_symbol_declaration (decl_space, d, get_ccode_name (d))) {
 			return;

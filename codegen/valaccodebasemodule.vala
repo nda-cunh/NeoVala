@@ -2567,7 +2567,7 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 				}
 			} else if (b.parent_symbol is PropertyAccessor) {
 				var acc = (PropertyAccessor) b.parent_symbol;
-				if (acc.value_parameter != null && !acc.value_parameter.captured && requires_destroy (acc.value_parameter.variable_type)) {
+				if (acc.value_parameter != null && !acc.value_parameter.captured && !acc.value_parameter.variable_type.is_weak_ref && requires_destroy (acc.value_parameter.variable_type)) {
 					ccode.add_expression (destroy_parameter (acc.value_parameter));
 				}
 			}
@@ -3921,7 +3921,7 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 		return null;
 	}
 
-	public CCodeExpression destroy_local (LocalVariable local) {
+	public virtual CCodeExpression destroy_local (LocalVariable local) {
 		return destroy_value (get_local_cvalue (local));
 	}
 
@@ -3929,7 +3929,7 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 		return destroy_value (get_parameter_cvalue (param));
 	}
 
-	public CCodeExpression destroy_field (Field field, TargetValue? instance) {
+	public virtual CCodeExpression destroy_field (Field field, TargetValue? instance) {
 		return destroy_value (get_field_cvalue (field, instance));
 	}
 
@@ -4267,7 +4267,8 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 			append_param_free ((Method) sym.parent_symbol);
 		} else if (sym.parent_symbol is PropertyAccessor) {
 			var acc = (PropertyAccessor) sym.parent_symbol;
-			if (acc.value_parameter != null && requires_destroy (acc.value_parameter.variable_type)) {
+			if (acc.value_parameter != null && !acc.value_parameter.variable_type.is_weak_ref
+			    && requires_destroy (acc.value_parameter.variable_type)) {
 				ccode.add_expression (destroy_parameter (acc.value_parameter));
 			}
 		}
@@ -4865,6 +4866,9 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 	}
 
 	public static bool requires_destroy (DataType type) {
+		if (type.is_weak_ref == true) {
+			return true;
+		}
 		if (!type.is_disposable ()) {
 			return false;
 		}

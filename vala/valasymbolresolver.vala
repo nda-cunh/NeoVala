@@ -80,7 +80,31 @@ public class Vala.SymbolResolver : CodeVisitor {
 		}
 
 		current_scope = current_scope.parent_scope;
+		var context = CodeContext.get (); 
+		if (context.profile == Profile.POSIX && !cl.is_compact) {
+			const string[] weak_methods = { "add_weak_pointer", "remove_weak_pointer" };
+			foreach (unowned string name in weak_methods) {
+				var m = new Method (name, new VoidType (), cl.source_reference);
+				m.access = SymbolAccessibility.PUBLIC;
+				m.external = true;
+				m.used = true;
+				m.add_parameter (new Parameter ("location",
+					new PointerType (new PointerType (new VoidType ())), cl.source_reference));
+				cl.add_method (m);
+			}
+		}
 	}
+
+	// void inject_weak_methods (Class cl) {
+		// const string[] weak_methods = { "add_weak_pointer", "remove_weak_pointer" };
+		// foreach (unowned string name in weak_methods) {
+			// var m = new Method (name, new VoidType (), cl.source_reference);
+			// m.access = SymbolAccessibility.PUBLIC;
+			// m.add_parameter (new Parameter ("location",
+				// new PointerType (new PointerType (new VoidType ())), cl.source_reference));
+			// cl.add_method (m);
+		// }
+	// }
 
 	public override void visit_struct (Struct st) {
 		if (st.checked) {

@@ -8,7 +8,7 @@
 
 using Vala;
 
-public class Vala.CCodeSupraErrorModule : CCodeDelegateModule {
+public class Vala.CCodeSupraErrorModule : Vala.WeakModule {
 
 	private bool is_in_supra_catch = false;
 

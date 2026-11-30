@@ -133,6 +133,7 @@ public class Vala.CCodeSupraModule : CCodeSupraErrorModule {
 			generate_is_method_base (cl, decl_space);
 			generate_unref_func (cl, decl_space); 
 			generate_ref_function(cl, decl_space);
+			generate_weak_functions (cl, decl_space);
 		}
 		generate_is_object_macro (cl, decl_space);
 
@@ -192,7 +193,7 @@ public class Vala.CCodeSupraModule : CCodeSupraErrorModule {
 		}
 	}
 
-	protected void generate_interface_declaration (Interface iface, CCodeFile decl_space) {
+	protected new void generate_interface_declaration (Interface iface, CCodeFile decl_space) {
 		if (add_symbol_declaration (decl_space, iface, get_ccode_name (iface))) {
 			return;
 		}
@@ -1433,16 +1434,49 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 	protected virtual void emit_supra_signal_init (Class cl) {
 	}
 
-	// Weak-reference (weakref) storage / teardown hooks, filled in by
-	// CCodeSupraWeakRefModule. The target-side registration list lives on the
-	// root class only; the finalize hook nulls every registered slot.
-	protected virtual void append_supra_weakref_field (Class cl, CCodeStruct instance_struct, CCodeFile decl_space) {
+	// Weak-reference (weakref) storage and teardown. Each instance carries the
+	// slots which point to it; finalization nulls and releases every entry.
+	private bool is_supra_weakref_root (Class cl) {
+		return cl.base_class == null;
 	}
 
-	protected virtual void emit_supra_weakref_finalize (Class cl) {
+	private void append_supra_weakref_field (Class cl, CCodeStruct instance_struct, CCodeFile decl_space) {
+		if (!is_supra_weakref_root (cl)) {
+			return;
+		}
+		unowned CCodeFile target = (context.header_filename != null) ? header_file : decl_space;
+		if (!target.add_declaration ("supra_weakref")) {
+			target.add_include ("stddef.h");
+			target.add_type_declaration (new CCodeIdentifier (
+				"""typedef struct _supra_weakref {
+	void** slot;
+	struct _supra_weakref* next;
+} supra_weakref;"""));
+		}
+		instance_struct.add_field ("supra_weakref*", "__weak_refs");
 	}
 
-	protected virtual void emit_supra_weakref_init (Class cl) {
+	private void emit_supra_weakref_finalize (Class cl) {
+		if (!is_supra_weakref_root (cl)) {
+			return;
+		}
+		cfile.add_include ("stdlib.h");
+		ccode.add_expression (new CCodeIdentifier (
+			"""while (self->__weak_refs != NULL) {
+	supra_weakref* dead = self->__weak_refs;
+	self->__weak_refs = dead->next;
+	*dead->slot = NULL;
+	free (dead);
+}"""));
+	}
+
+	private void emit_supra_weakref_init (Class cl) {
+		if (!is_supra_weakref_root (cl)) {
+			return;
+		}
+		ccode.add_assignment (
+			new CCodeMemberAccess.pointer (new CCodeIdentifier ("self"), "__weak_refs"),
+			new CCodeConstant ("NULL"));
 	}
 
 	private void generate_private_struct_declaration (Class cl, CCodeFile decl_space) {
@@ -1788,6 +1822,7 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 					"const t_%sVtable*".printf (name_root_cl)
 					)
 				);
+		emit_supra_weakref_init (cl);
 		foreach (Field f in cl.get_fields ()) {
 			if (f.binding != MemberBinding.INSTANCE) {
 				continue;
@@ -1819,7 +1854,6 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 			}
 		}
 		emit_supra_signal_init (cl);
-		emit_supra_weakref_init (cl);
 	}
 
 
@@ -1946,6 +1980,60 @@ __attribute__((unused)) static inline int vala_atomic_dec_and_test (int* p) { re
 		);
 
 		cfile.add_type_member_declaration (new CCodeIdentifier (ligne_vtable));
+	}
+
+	private void generate_weak_functions (Class cl, CCodeFile decl_space) {
+		generate_weak_pointer_function (cl, "add_weak_pointer", decl_space);
+		generate_weak_pointer_function (cl, "remove_weak_pointer", decl_space);
+	}
+
+	private void generate_weak_pointer_function (Class cl, string method_suffix, CCodeFile decl_space) {
+		string cname = get_ccode_name (cl);
+		string cname_lower = get_ccode_lower_case_name (cl);
+
+		var func = new CCodeFunction ("%s_%s".printf (cname_lower, method_suffix), "void");
+		func.add_parameter (new CCodeParameter ("self", "%s*".printf (cname)));   // Foo*, plus void*
+		func.add_parameter (new CCodeParameter ("location", "void**"));
+
+		push_function (func);
+
+		// if (self == NULL) return;
+		ccode.open_if (new CCodeBinaryExpression (
+					CCodeBinaryOperator.EQUALITY,
+					new CCodeIdentifier ("self"),
+					new CCodeConstant ("NULL")));
+		ccode.add_return ();
+		ccode.close ();
+
+		// Foo* _self = (Foo*) self;
+		ccode.add_declaration ("%s*".printf (cname),
+				new CCodeVariableDeclarator ("_self",
+					new CCodeCastExpression (new CCodeIdentifier ("self"), "%s*".printf (cname))));
+
+		cfile.add_include ("stdlib.h");
+		if (method_suffix == "add_weak_pointer") {
+			ccode.add_expression (new CCodeIdentifier (
+				"""supra_weakref* weakref = (supra_weakref*) malloc (sizeof (supra_weakref));
+weakref->slot = location;
+weakref->next = _self->__weak_refs;
+_self->__weak_refs = weakref"""));
+		} else {
+			ccode.add_expression (new CCodeIdentifier (
+				"""supra_weakref** weakref = &_self->__weak_refs;
+while (*weakref != NULL) {
+	if ((*weakref)->slot == location) {
+		supra_weakref* dead = *weakref;
+		*weakref = dead->next;
+		free (dead);
+		return;
+	}
+	weakref = &(*weakref)->next;
+}"""));
+		}
+
+		pop_function ();
+
+		cfile.add_function (func);
 	}
 
 	private void generate_ref_function (Class cl, CCodeFile decl_space) {
